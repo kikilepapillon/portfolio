@@ -33,7 +33,7 @@ Pour mener à bien ce projet, le NDVI moyen de juin à aout pour 2020 et 2026, l
 **Explaction choix haut marais:** Un haut-marais est synonyme de tourbière. Les hauts-marais sont des tourbières car leur sous-sol est constitué d'une épaisse couche de tourbe, alimentée essentiellement par les précipitations [9].
 ### 3.2 Chaîne de pré-traitement
 
-**Données vectorielles** (Voir point 5.2 du `code_maitre` pour explication détaillée.)
+**Données vectorielles** (Voir le [point 5.2 du code_maître](https://kikilepapillon.github.io/portfolio/content/mon-projet/#id-5-2-donn-es-vectorielles) pour l'explication détaillée.)
 
 1. **Création de la zone d'étude**: seléction  sur swissBOUNDARIES3D 
 **Données rasters**
