@@ -30,34 +30,100 @@ Pour mener à bien ce projet, le NDVI moyen de juin à aout pour 2020 et 2026, l
 | Statistique de la superficie (Arealstatistik) | OFS | Vecteur (points, maille de 100 m) | https://statistik.admin.ch/fr/asset/36824941 | [07.12.2026] | EPSG:2056 | 100 m | Masque prairies et pâturages | Position exacte (grille fixe de 100 m) [6] |
 | swissBOUNDARIES3D (limite cantonale) | swisstopo | Vecteur (polygones) | https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d | [07.12.2026] | EPSG:2056 | sans objet | Zone d'étude, habillage des cartes |  Précision élevée (basée sur la mensuration officielle) [8] |
 
+*Tableau 1. Récapitulatif de l'origine des données.*
+
 **Explaction choix haut marais:** Un haut-marais est synonyme de tourbière. Les hauts-marais sont des tourbières car leur sous-sol est constitué d'une épaisse couche de tourbe, alimentée essentiellement par les précipitations [9].
+
 ### 3.2 Chaîne de pré-traitement
+
+**Schéma récapitulatif**
+
+![](figures/schema.png)
+
+*figure 1. Schéma récapitulatif de la chaîne de pré-traitement*
 
 **Données vectorielles** (Voir le [point 5.2 du code_maître](https://kikilepapillon.github.io/portfolio/content/mon-projet/#id-5-2-donn-es-vectorielles) pour l'explication détaillée.)
 
-1. **Création de la zone d'étude**: seléction  sur swissBOUNDARIES3D 
-**Données rasters**
-1. **NDVI** : (B08 − B04) / (B08 + B04), moyenné sur juillet-août, avec masque des nuages (bande SCL).
-2. **Échantillonnage** : un point par pixel de prairie ou de pâturage du canton.
-3. **Variables explicatives** : distance au haut-marais le plus proche (km), altitude (100 m), pente (°), exposition (cos et sin).
-4. **Modèle** : régression linéaire (OLS) du NDVI, une par année ; 2026 avec un terme d'altitude au carré. Erreurs robustes (HC3).
-5. **Évaluation** : 80 % des points pour l'apprentissage, 20 % pour le test (graine fixée), R², RMSE et MAE sur le test.
-6. **Incertitude** : intervalle de prédiction à 95 % par prédiction conforme, vérifié sur le test.
-## 4. Résultats 
-### 4.1 Performance des modèles
-| Année | R² | RMSE | MAE |
-|---|---|---|---|
-| 2020 | [ ] | [ ] | [ ] |
-| 2026 | [ ] | [ ] | [ ] |
+- **Seléction attributaire** du canton de Neuchâtel sur swissBOUNDARIES3D pour créer la zone d'étude.
+- **Clip** de l'Inventaire des hauts-marais sur la zone d'étude.
+- **Seléction multiple** des prairies et pâturages sur Arealstatistik, puis **Clip** sur la zone d'étude.
+- **Calcul de distance au plus proche** des points de prairies et pâturages au hauts-marais et créer un tableau d'analyse.
 
-### 4.2 Effet de la distance et de l'altitude
-- 2020 : [ ] NDVI par km ; 2026 : [ ] NDVI par km. [signe, significativité, comparaison]
-- Altitude : [ ] NDVI par 100 m.
-- *Figure : NDVI en fonction de la distance et de l'altitude (2020 et 2026).*
+**Données rasters** (Voir le [point 2. du code_maître](https://kikilepapillon.github.io/portfolio/content/mon-projet/#id-2-obtention-des-donn-es-source-raster) pour le détail de l'obtention des fichiers sources raster et voir point [point 5.3 du code_maître](https://kikilepapillon.github.io/portfolio/content/mon-projet/#id-5-3-donn-es-raster) pour le détail de la chaîne de pré-traitement)
 
-### 4.3 Prédictions et incertitude
-- *Figure : cartes des NDVI prédits (2020 et 2026).*
-- Intervalle de prédiction à 95 % : ± [ ] en 2020, ± [ ] en 2026. Couverture sur le test : [ ] % et [ ] %.
+
+- **Calcul du NDVI par images** à partir des bandes B04 et B08 de juin à août d'une année: (B08 − B04) / (B08 + B04) et mettre les pixels indésiré en `NaN` avec la bande SCL. (On garde que les valeurs de NDVI représentant du la végétation)
+- **Calcul de la moyenne** sur tous les NDVI par images. On trouve un NDVI moyen estival pour une années (avec la valeur moyenne a chaque pixel)
+-  **Mask** du NDVI moyen par année sur la zone d'étude. 
+- **Extraction aux points** de prairies et pâturages les valeurs de NDVI moyen et altitude (swissALTI3D) et ajout des ces valeurs au tableau d'analyse.
+
+### 3.3 Choix du modèle de régression
+
+ Pour choisir la forme du modèle, j'ai comparé pour chaque années des polynômes de degré 1 à 5 sur les deux variables: la distance aux hauts-marais en km (`dist:km`) et l'altitude en centaines de mètres (`alt_100m`). Les données ont été séparées au hasard en un échantillon d'entraînement (80 %) et un échantillon test (20 %). Chaque polynôme est ajusté sur l'échantillon d'entraînement, puis évalué par son R² sur les deux échantillons test. Une visualisation graphique a été ajouté pour vérifier le surapprentissage. Le modèle de régression à ensuite été construit avec les degrés qui donnait le meilleur R² pour chaques variables. 
+
+## 4. Résultas
+### 4.1 Résultats NDVI
+
+![](figures/NDVI_moyen.png) 
+*figure 2. Graphique du NDVI moyen juin-août 2020 et 2026 des prairies et pâturages*
+
+![](figures/NDVI_selon_dist_alti.png)
+*figure 3. Graphique du NDVI moyen juin-août 2020 et 2026 selon la distance aux tourbières et l'altitude*
+
+### 4.2 Résultats modèle
+#### Choix du modèle
+
+![](figures/resultats_choix_modele1.png)
+*figure 4. Graphique de regression polynomiale de degrés 1 à 5 sur la distance aux tourbières et l'altitude sur les prairies et pâturages*
+
+|   année | variable   |   Degré 1 |   Degré 2 |   Degré 3 |   Degré 4 |   Degré 5 |
+|--------:|:-----------|----------:|----------:|----------:|----------:|----------:|
+|    2020 | alt_100m   |     0.074 |     0.077 |     0.082 |     0.082 |     0.083 |
+|    2020 | dist_km    |     0.047 |     0.045 |     0.05  |     0.054 |     0.061 |
+|    2026 | alt_100m   |     0.037 |     0.056 |     0.064 |     0.069 |     0.069 |
+|    2026 | dist_km    |     0.055 |     0.053 |     0.055 |     0.064 |     0.081 |
+
+*Tableau 2.  R² sur l'échantillon test selon le degré du polynôme*
+
+
+|   année | variable   |   Degré 1 |   Degré 2 |   Degré 3 |   Degré 4 |   Degré 5 |
+|--------:|:-----------|----------:|----------:|----------:|----------:|----------:|
+|    2020 | alt_100m   |     0.079 |     0.082 |     0.087 |     0.087 |     0.088 |
+|    2020 | dist_km    |     0.055 |     0.056 |     0.058 |     0.061 |     0.065 |
+|    2026 | alt_100m   |     0.052 |     0.072 |     0.077 |     0.08  |     0.08  |
+|    2026 | dist_km    |     0.064 |     0.066 |     0.067 |     0.075 |     0.084 |
+
+*Tableau 3.  R² sur l'échantillon d'entrainement selon le degré du polynôme*
+
+On s'apercoit que pour toutes les variables le R² d'entrainement ne prend aucun gain significatif sur tous les degrés. Sauf, pour la variable `alti_100m` de 2026 qui a une nette amélioration sur les trois premier dégrés sur l'entrainement (0.041 à 0.064 à 0.072), et également sur le test (0.059 à 0.079 à 0.086). Selon, moi l'amélioration du R² au troisième degré est dû au sur apprentissage, car graphiquement les nuages de points ressemble plus à un parabole. 
+
+**Résumé choix du modèle:** Pour 2020 le modèle sera uniquement linéaire. Pour 2026 le modèle sera linéaire sur la variable `dist_km` et un polynome de degrés 2 sera utilisé sur la variable `alt_100m`.
+
+#### Performance du modèle
+
+| | Coefficient 2020 | p-valeur 2020 | Coefficient 2026 | p-valeur 2026 |
+|:--|--:|--:|--:|--:|
+| Constante | 0.6553 | < 0.001 | 0.1937 | < 0.001 |
+| dist_km | -0.0038 | < 0.001 | -0.0073 | < 0.001 |
+| alt_100m | 0.0104 | < 0.001 | 0.0798 | < 0.001 |
+| alt_100m² | – | – | -0.0038 | < 0.001 |
+| **R² (test)** | **0.082** | | **0.074** | |
+| **RMSE (test)** | **0.071** | | **0.107** | |
+| **MAE (test)** | **0.053** | | **0.086** | |
+
+*Tableau 4.  Modèles OLS 2020 et 2026 : coefficients et performances sur l'échantillon test*
+
+Ce qui signifie que le NDVI est modéliser de la cette manière:
+
+**ndvi_2020 = 0.6533 − 0.0038 x distance + 0.0104 x altitude**
+
+**ndvi_2026 = 0.1937 − 0.0073 x distance + 0.0798 x altitude - 0.0038 x altitude²**
+
+### 4.3 Résidus
+
+
+### 4.4 Prédictions et incertitude
+
 
 ## 5. Discussion
 - **H1** : [vérifiée / en partie / non], parce que [chiffres].
