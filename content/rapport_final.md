@@ -1,3 +1,5 @@
+<div style="text-align: justify">
+
 # Rapport final
 
 ## 1. Cartes et visualisations
@@ -177,3 +179,5 @@ Une réponse directe à la question en 3 à 4 phrases, avec les chiffres clés.
 7. OFEV, Rapport explicatif sur la révision des annexes, 2025 : https://www.bafu.admin.ch/dam/fr/sd-web/vbEDLMxMq1h2/Rapport%2Bexplicatif%2Bsur%2Bla%2Br%C3%A9vision%2Bdes%2Bannexes%2Bdes%2Bordonnances%2Bdans%2Ble%2Bdomaine%2Bdes%2Bbiotopes%2Bd%E2%80%99importance%2Bnationale.pdf
 8. swisstopo, swissBOUNDARIES3D, notes de publication 2011 : https://www.swisstopo.admin.ch/dam/fr/sd-web/8JnajYNPw9B0/swissboundaries3d-release2011-FR.pdf
 9. Office fédéral de l'environnement (OFEV). (2018, 29 octobre). *Protection des marais* [9]. Berne : OFEV. https://www.parlament.ch/centers/documents/fr/bericht-bafu-urek-s-moorschutz-2018-10-29-f.pdf
+
+</div>
